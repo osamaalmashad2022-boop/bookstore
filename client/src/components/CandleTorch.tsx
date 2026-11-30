@@ -1,36 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Candle } from './Candle';
 
-interface MobileCandleToggleProps {
-  isActive: boolean;
-  onToggle: () => void;
-}
-
-export const MobileCandleToggle: React.FC<MobileCandleToggleProps> = ({
-  isActive,
-  onToggle,
-}) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label="تبديل إضاءة الشمعة المحيطية"
-    aria-pressed={isActive}
-    className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all shrink-0 whitespace-nowrap ${
-      isActive
-        ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(255,190,59,0.25)]'
-        : 'bg-[#17121f]/90 border-amber-900/40 text-stone-300 hover:border-amber-500/40'
-    }`}
-  >
-    <Candle
-      size="xs"
-      state={isActive ? 'lit' : 'unlit'}
-      withPlate={false}
-      withGlow={isActive}
-    />
-    <span>{isActive ? 'الشمعة مشتعلة' : 'أشعل الشمعة'}</span>
-  </button>
-);
-
 interface CandleTorchProps {
   isActive?: boolean;
   onToggle?: () => void;
@@ -41,7 +11,11 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
   onToggle,
 }) => {
   const [internalActive, setInternalActive] = useState<boolean>(() => {
-    return localStorage.getItem('maqbara_candle_ambience') === 'true';
+    try {
+      return localStorage.getItem('maqbara_candle_ambience') === 'true';
+    } catch {
+      return false;
+    }
   });
 
   const isActive = controlledActive !== undefined ? controlledActive : internalActive;
@@ -50,10 +24,20 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
   const [showTooltip, setShowTooltip] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('maqbara_candle_ambience', isActive ? 'true' : 'false');
+    try {
+      localStorage.setItem('maqbara_candle_ambience', isActive ? 'true' : 'false');
+    } catch {
+      // ignore storage failures
+    }
   }, [isActive]);
 
   const handleToggle = () => {
+    if (!isActive && mousePos.x < 0) {
+      setMousePos({
+        x: Math.round(window.innerWidth * 0.5),
+        y: Math.round(window.innerHeight * 0.4),
+      });
+    }
     if (onToggle) {
       onToggle();
     } else {
@@ -63,6 +47,15 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
 
   useEffect(() => {
     if (!isActive) return;
+
+    setMousePos(prev =>
+      prev.x < 0
+        ? {
+            x: Math.round(window.innerWidth * 0.5),
+            y: Math.round(window.innerHeight * 0.4),
+          }
+        : prev
+    );
 
     let animationFrameId: number | null = null;
 
@@ -86,6 +79,7 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
     };
 
     window.addEventListener('mousemove', handlePointerMove, { passive: true });
+    window.addEventListener('touchstart', handlePointerMove, { passive: true });
     window.addEventListener('touchmove', handlePointerMove, { passive: true });
 
     return () => {
@@ -93,6 +87,7 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
         cancelAnimationFrame(animationFrameId);
       }
       window.removeEventListener('mousemove', handlePointerMove);
+      window.removeEventListener('touchstart', handlePointerMove);
       window.removeEventListener('touchmove', handlePointerMove);
     };
   }, [isActive]);
@@ -109,28 +104,40 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
         />
       )}
 
-      {/* Floating Toggle Button (Desktop/Tablet only so mobile content is never obstructed) */}
-      <div className="hidden sm:flex fixed bottom-5 left-5 z-40 items-center gap-2 select-none">
+      {/* Floating Toggle Button (compact translucent circle on mobile above bottom nav; pill/icon on sm+) */}
+      <div className="fixed bottom-[74px] sm:bottom-5 left-3 sm:left-5 z-40 flex items-center gap-2 select-none">
         <button
+          type="button"
           onClick={handleToggle}
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
           aria-label="تبديل إضاءة الشمعة المحيطية"
           aria-pressed={isActive}
-          className={`group flex items-center justify-center gap-2 p-2.5 2xl:px-3.5 2xl:py-2 rounded-full 2xl:rounded-2xl border transition-all duration-300 shadow-xl backdrop-blur-md ${
+          className={`group flex items-center justify-center gap-2 w-10 h-10 p-0 sm:w-auto sm:h-auto sm:p-2.5 2xl:px-3.5 2xl:py-2 rounded-full 2xl:rounded-2xl border transition-all duration-300 shadow-xl backdrop-blur-md ${
             isActive
-              ? 'bg-amber-950/85 border-amber-400/80 text-amber-200 shadow-[0_0_20px_rgba(255,190,59,0.4)] scale-105'
-              : 'bg-[#15111d]/90 border-amber-900/40 text-stone-400 hover:text-amber-300 hover:border-amber-500/50'
+              ? 'bg-amber-950/80 sm:bg-amber-950/85 border-amber-400/80 text-amber-200 shadow-[0_0_16px_rgba(255,190,59,0.4)] sm:shadow-[0_0_20px_rgba(255,190,59,0.4)] sm:scale-105'
+              : 'bg-[#15111d]/65 sm:bg-[#15111d]/90 border-amber-900/40 text-stone-300 sm:text-stone-400 hover:text-amber-300 hover:border-amber-500/50'
           }`}
         >
           {/* Artisanal Vector Candle */}
-          <Candle
-            size="sm"
-            state={isActive ? 'lit' : 'unlit'}
-            withPlate={false}
-            withGlow={isActive}
-            className="flex-shrink-0"
-          />
+          <span className="inline-flex sm:hidden">
+            <Candle
+              size="xs"
+              state={isActive ? 'lit' : 'unlit'}
+              withPlate={false}
+              withGlow={isActive}
+              className="flex-shrink-0"
+            />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <Candle
+              size="sm"
+              state={isActive ? 'lit' : 'unlit'}
+              withPlate={false}
+              withGlow={isActive}
+              className="flex-shrink-0"
+            />
+          </span>
 
           <span className="text-xs font-bold font-readex hidden 2xl:inline">
             {isActive ? 'شمعة المقبرة مشتعلة' : 'أشعل شمعة المقبرة'}

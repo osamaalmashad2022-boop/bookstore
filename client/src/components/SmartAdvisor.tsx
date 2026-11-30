@@ -3,19 +3,12 @@ import { RecommendationResponse, Book } from '../types';
 import { Sparkles, ArrowRight, ArrowLeft, Check, Layers, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Candle } from './Candle';
-import { MobileCandleToggle } from './CandleTorch';
 
 interface SmartAdvisorProps {
   onSelectBook?: (book: Book) => void;
-  candleAmbience?: boolean;
-  onToggleCandle?: () => void;
 }
 
-export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({
-  onSelectBook,
-  candleAmbience = false,
-  onToggleCandle,
-}) => {
+export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
   const { addBundleToCart, addToCart } = useCart();
   const [mode, setMode] = useState<'quiz' | 'natural'>('quiz');
 
@@ -158,17 +151,9 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({
       <div className="bg-gradient-to-br from-[#1c1424] via-[#120f17] to-[#0d0b0f] text-[#ede6d6] rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl border border-amber-900/50 sm:border-2 candle-glow relative overflow-hidden">
         <div className="absolute -top-10 -left-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="relative z-10">
-          <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5 sm:mb-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              <span>🗝️</span>
-              <span>مستشار حارس مقبرة الكتب المنسية</span>
-            </div>
-            {onToggleCandle && (
-              <MobileCandleToggle
-                isActive={candleAmbience}
-                onToggle={onToggleCandle}
-              />
-            )}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-2.5 sm:mb-3">
+            <span>🗝️</span>
+            <span>مستشار حارس مقبرة الكتب المنسية</span>
           </div>
           <h2 className="text-lg sm:text-2xl font-black font-readex text-amber-100 mb-2 leading-snug sm:leading-tight">
             «لا تضع وقتك في حيرة الاختيار.. أخبر الحارس ليصمم مسار قراءتك»
