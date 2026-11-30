@@ -86,6 +86,7 @@ export const CandleTorch: React.FC<CandleTorchProps> = ({
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
           aria-label="تبديل إضاءة الشمعة المحيطية"
+          aria-pressed={isActive}
           className={`group flex items-center justify-center gap-2 p-2.5 2xl:px-3.5 2xl:py-2 rounded-full 2xl:rounded-2xl border transition-all duration-300 shadow-xl backdrop-blur-md ${
             isActive
               ? 'bg-amber-950/85 border-amber-400/80 text-amber-200 shadow-[0_0_20px_rgba(255,190,59,0.4)] scale-105'

@@ -149,6 +149,7 @@ export const App: React.FC = () => {
                     type="button"
                     onClick={() => setCandleAmbience(prev => !prev)}
                     aria-label="تبديل إضاءة الشمعة المحيطية"
+                    aria-pressed={candleAmbience}
                     className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
                       candleAmbience
                         ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(255,190,59,0.25)]'
@@ -455,7 +456,7 @@ export const App: React.FC = () => {
             <Lock className="w-3 h-3 opacity-30 hover:opacity-100 transition-opacity" />
           </button>
         </p>
-        <p className="text-[11px] text-stone-500 font-readex px-4">
+        <p className="text-[11px] text-stone-400 font-readex px-4">
           معمارية سحابية دائمة ومجانية بنسبة 100% للأبد • الدفع نقداً عند الاستلام COD • مستشار حارس المقبرة
         </p>
       </footer>

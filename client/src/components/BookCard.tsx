@@ -35,19 +35,15 @@ export const BookCard: React.FC<BookCardProps> = ({ book, priority = false, onSe
   };
 
   return (
-    <div
-      onClick={() => onSelect(book)}
-      role="button"
-      tabIndex={0}
-      aria-label={`عرض تفاصيل كتاب ${book.title}`}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(book);
-        }
-      }}
-      className="group relative bg-[#15121b] rounded-2xl border border-amber-900/40 hover:border-amber-500/60 shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col cursor-pointer text-right"
-    >
+    <article className="group relative bg-[#15121b] rounded-2xl border border-amber-900/40 hover:border-amber-500/60 shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col text-right">
+      {/* Stretched overlay button keeps the whole card clickable without nesting interactive elements */}
+      <button
+        type="button"
+        onClick={() => onSelect(book)}
+        aria-label={`عرض تفاصيل كتاب ${book.title}`}
+        className="absolute inset-0 z-20 cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
+      />
+
       {/* Top Cover Image Area */}
       <div className="relative aspect-[3/4] bg-gradient-to-b from-[#1e1828] to-[#120e18] overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
@@ -86,7 +82,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book, priority = false, onSe
         {/* Bestseller Badge */}
         {book.is_bestseller === 1 && (
           <div className="absolute top-2 left-2 z-10">
-            <span className="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-amber-500/95 text-stone-950 shadow-xs whitespace-nowrap">
+            <span className="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-amber-500/95 text-stone-950 shadow-sm whitespace-nowrap">
               <span className="sm:hidden">الأكثر قراءة</span>
               <span className="hidden sm:inline">الأكثر قراءة ✦</span>
             </span>
@@ -161,9 +157,10 @@ export const BookCard: React.FC<BookCardProps> = ({ book, priority = false, onSe
 
           {/* Add to Cart Button */}
           <button
+            type="button"
             onClick={handleAddToCart}
             disabled={book.stock_quantity <= 0}
-            className={`shrink-0 min-h-[34px] flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+            className={`relative z-30 shrink-0 min-h-[34px] flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               book.stock_quantity <= 0
                 ? 'bg-stone-900 text-stone-600 border border-stone-800 cursor-not-allowed'
                 : added
@@ -190,6 +187,6 @@ export const BookCard: React.FC<BookCardProps> = ({ book, priority = false, onSe
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

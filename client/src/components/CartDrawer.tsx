@@ -56,10 +56,10 @@ export const CartDrawer: React.FC = () => {
       {/* Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
-        className="absolute inset-0 bg-black/80 backdrop-blur-xs transition-opacity animate-fade-in"
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-fade-in"
       />
 
-      <div className="fixed inset-y-0 left-0 max-w-full flex pl-0 sm:pl-10">
+      <div className="fixed inset-y-0 left-0 max-w-full flex pr-0 sm:pr-10">
         {/* Drawer Panel - Gothic Sanctuary */}
         <div className="w-screen max-w-md bg-[#120f17] text-[#ede6d6] shadow-2xl flex flex-col border-r border-amber-900/40 animate-slide-left text-right">
           {/* Header */}
@@ -297,7 +297,7 @@ export const CartDrawer: React.FC = () => {
                   setIsCartOpen(false);
                   setIsCheckoutOpen(true);
                 }}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg candle-glow active:scale-98 transition-all"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg candle-glow active:scale-[0.98] transition-all"
               >
                 <span>متابعة الطلب والدفع عند الاستلام (COD)</span>
                 <ArrowLeft className="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />

@@ -9,6 +9,7 @@ interface LogoProps {
   showSubtitle?: boolean;
   hideSubtitleOnMobile?: boolean;
   onEmblemClick?: () => void;
+  onTitleClick?: () => void;
 }
 
 export const Logo: React.FC<LogoProps> = ({
@@ -18,6 +19,7 @@ export const Logo: React.FC<LogoProps> = ({
   showSubtitle = true,
   hideSubtitleOnMobile = false,
   onEmblemClick,
+  onTitleClick,
 }) => {
   const sizeMap = {
     sm: 'w-8 h-8',
@@ -33,51 +35,54 @@ export const Logo: React.FC<LogoProps> = ({
     xl: 'text-2xl sm:text-3xl',
   };
 
-  const Emblem = (
-    <div
-      onClick={(e) => {
-        if (onEmblemClick) {
-          e.stopPropagation();
-          onEmblemClick();
-        }
-      }}
-      role={onEmblemClick ? 'button' : undefined}
-      tabIndex={onEmblemClick ? 0 : undefined}
-      onKeyDown={(e) => {
-        if (onEmblemClick && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          e.stopPropagation();
-          onEmblemClick();
-        }
-      }}
-      aria-label={onEmblemClick ? 'انقر لتكبير الشعار الملكي واستعراض تفاصيله' : undefined}
-      title={onEmblemClick ? 'انقر لتكبير الشعار الملكي واستعراض تفاصيله' : undefined}
-      className={`relative group rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center border-2 border-amber-500/50 bg-[#120e17] shadow-xl transition-all duration-300 ${
-        onEmblemClick ? 'cursor-pointer hover:scale-105 hover:border-amber-400 active:scale-95' : ''
-      } ${sizeMap[size]}`}
-      style={{
-        boxShadow: '0 0 16px rgba(212, 175, 55, 0.3), inset 0 0 10px rgba(0, 0, 0, 0.8)',
-      }}
-    >
+  const emblemClassName = `relative group rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center border-2 border-amber-500/50 bg-[#120e17] shadow-xl transition-all duration-300 ${
+    onEmblemClick
+      ? 'cursor-pointer hover:scale-105 hover:border-amber-400 active:scale-95 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
+      : ''
+  } ${sizeMap[size]}`;
+
+  const emblemStyle = {
+    boxShadow: '0 0 16px rgba(212, 175, 55, 0.3), inset 0 0 10px rgba(0, 0, 0, 0.8)',
+  };
+
+  const emblemInner = (
+    <>
       {/* Background ambient candle glow */}
-      <div className="absolute inset-0 bg-gradient-to-t from-amber-950/70 via-transparent to-transparent pointer-events-none z-10" />
+      <span className="absolute inset-0 bg-gradient-to-t from-amber-950/70 via-transparent to-transparent pointer-events-none z-10" />
 
       {/* Emblem Artwork */}
       <img
         src="/logo.jpg"
         alt="شعار مقبرة الكتب المنسية"
-        className="w-full h-full object-cover transform scale-105 transition-transform duration-500 group-hover:scale-115"
+        className="w-full h-full object-cover transform scale-105 transition-transform duration-500 group-hover:scale-110"
       />
 
       {/* Hover Zoom Indicator Overlay */}
       {onEmblemClick && (
-        <div className="absolute inset-0 bg-amber-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-20">
+        <span className="absolute inset-0 bg-amber-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-20">
           <Maximize2 className="w-3.5 h-3.5 text-amber-200 drop-shadow" />
-        </div>
+        </span>
       )}
 
       {/* Subtle Golden Ring Highlight */}
-      <div className="absolute inset-0 rounded-full border border-amber-300/30 pointer-events-none z-30" />
+      <span className="absolute inset-0 rounded-full border border-amber-300/30 pointer-events-none z-30" />
+    </>
+  );
+
+  const Emblem = onEmblemClick ? (
+    <button
+      type="button"
+      onClick={onEmblemClick}
+      aria-label="انقر لتكبير الشعار الملكي واستعراض تفاصيله"
+      title="انقر لتكبير الشعار الملكي واستعراض تفاصيله"
+      className={emblemClassName}
+      style={emblemStyle}
+    >
+      {emblemInner}
+    </button>
+  ) : (
+    <div className={emblemClassName} style={emblemStyle}>
+      {emblemInner}
     </div>
   );
 
@@ -104,14 +109,31 @@ export const Logo: React.FC<LogoProps> = ({
     );
   }
 
+  const titleInner = (
+    <>
+      <span className="truncate whitespace-nowrap">مقبرة الكتب المنسية</span>
+      <span className="hidden min-[360px]:inline-block shrink-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse" />
+    </>
+  );
+
   // Variant === 'horizontal'
   return (
     <div className={`flex items-center gap-2 sm:gap-3 min-w-0 select-none ${className}`}>
       {Emblem}
       <div className="flex flex-col justify-center min-w-0">
         <h1 className={`font-black font-readex text-amber-100 leading-tight tracking-wide flex items-center gap-1.5 sm:gap-2 min-w-0 ${titleSizeMap[size]}`}>
-          <span className="truncate whitespace-nowrap">مقبرة الكتب المنسية</span>
-          <span className="hidden min-[360px]:inline-block shrink-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse" />
+          {onTitleClick ? (
+            <button
+              type="button"
+              onClick={onTitleClick}
+              title="العودة إلى قائمة الكتب"
+              className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full text-right cursor-pointer hover:text-amber-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-md"
+            >
+              {titleInner}
+            </button>
+          ) : (
+            titleInner
+          )}
         </h1>
         {showSubtitle && (
           <p

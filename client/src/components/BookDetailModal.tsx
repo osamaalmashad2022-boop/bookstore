@@ -112,7 +112,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 }}
               />
             </div>
-            <div className="flex-1 flex flex-col justify-between">
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
               <div>
                 <h2 className="text-base sm:text-xl font-bold font-readex text-amber-100 leading-snug mb-1">
                   {book.title}

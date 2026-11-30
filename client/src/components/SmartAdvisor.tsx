@@ -677,7 +677,7 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
                   className={`w-full py-4 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl candle-glow transition-all ${
                     bundleAdded
                       ? 'bg-amber-400 text-stone-950'
-                      : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 active:scale-98'
+                      : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 active:scale-[0.98]'
                   }`}
                 >
                   {bundleAdded ? (

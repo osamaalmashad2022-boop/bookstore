@@ -24,15 +24,13 @@ export const Navigation: React.FC<NavigationProps> = ({
       <header className="sticky top-0 z-40 bg-[#120f17]/95 backdrop-blur-md border-b border-amber-900/30">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 min-h-[60px] sm:min-h-[68px] py-2 flex items-center justify-between gap-2">
           {/* Logo & Store Name */}
-          <div
-            onClick={() => setCurrentTab('catalog')}
-            className="cursor-pointer select-none min-w-0 flex-1"
-          >
+          <div className="select-none min-w-0 flex-1">
             <Logo
               variant="horizontal"
               size="md"
               hideSubtitleOnMobile={true}
               onEmblemClick={() => setIsLogoModalOpen(true)}
+              onTitleClick={() => setCurrentTab('catalog')}
             />
           </div>
 
@@ -100,10 +98,11 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className="max-w-md mx-auto grid grid-cols-3 gap-2">
           {/* Tab 1: Sanctuary / Catalog */}
           <button
+            type="button"
             onClick={() => setCurrentTab('catalog')}
             className={`flex flex-col items-center justify-center min-h-[46px] py-1.5 px-2 rounded-xl transition-all border ${
               currentTab === 'catalog'
-                ? 'bg-amber-500/12 border-amber-500/30 text-amber-300 font-black'
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 font-black'
                 : 'border-transparent text-stone-400 hover:text-stone-200 font-medium'
             }`}
           >
@@ -113,10 +112,11 @@ export const Navigation: React.FC<NavigationProps> = ({
 
           {/* Tab 2: Smart Book Advisor */}
           <button
+            type="button"
             onClick={() => setCurrentTab('advisor')}
             className={`flex flex-col items-center justify-center min-h-[46px] py-1.5 px-2 rounded-xl relative transition-all border ${
               currentTab === 'advisor'
-                ? 'bg-amber-500/12 border-amber-500/30 text-amber-300 font-black'
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 font-black'
                 : 'border-transparent text-stone-400 hover:text-stone-200 font-medium'
             }`}
           >
