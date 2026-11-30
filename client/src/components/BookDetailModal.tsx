@@ -67,31 +67,39 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         className="relative my-auto bg-[#120f17] text-[#ede6d6] w-full sm:max-w-xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-900/60 candle-glow text-right"
         onClick={e => e.stopPropagation()}
       >
+        {/* Mobile Bottom-Sheet Drag Indicator */}
+        <div className="sm:hidden pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <span className="w-10 h-1 rounded-full bg-stone-700" />
+        </div>
+
         {/* Header / Dismiss */}
-        <div className="px-5 py-4 border-b border-amber-900/30 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              مخطوطة من المقبرة 📜
+        <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-amber-900/30 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            <span className="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">
+              <span className="sm:hidden">مخطوطة 📜</span>
+              <span className="hidden sm:inline">مخطوطة من المقبرة 📜</span>
             </span>
             {book.stock_quantity > 0 ? (
-              <span className="text-xs text-amber-400 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block"></span>
-                متوفر بالمقبرة للشحن الفوري
+              <span className="text-[11px] sm:text-xs text-amber-400 font-semibold flex items-center gap-1 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block shrink-0"></span>
+                <span className="sm:hidden">متوفر للشحن</span>
+                <span className="hidden sm:inline">متوفر بالمقبرة للشحن الفوري</span>
               </span>
             ) : (
-              <span className="text-xs text-rose-400 font-semibold">مفقود حالياً</span>
+              <span className="text-[11px] sm:text-xs text-rose-400 font-semibold whitespace-nowrap">مفقود حالياً</span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800"
+            aria-label="إغلاق التفاصيل"
+            className="w-9 h-9 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="overflow-y-auto p-5 space-y-5">
+        <div className="overflow-y-auto p-4 sm:p-5 space-y-4 sm:space-y-5">
           {/* Top Info Banner */}
           <div className="flex gap-4">
             <div className="w-28 sm:w-36 aspect-[3/4] rounded-xl overflow-hidden bg-stone-900 shadow-xl shrink-0 border border-amber-900/40">
@@ -104,7 +112,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 }}
               />
             </div>
-            <div className="flex-1 flex flex-col justify-between">
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
               <div>
                 <h2 className="text-base sm:text-xl font-bold font-readex text-amber-100 leading-snug mb-1">
                   {book.title}
@@ -168,7 +176,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <div className="flex border-b border-amber-900/40">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`pb-2.5 px-4 text-xs font-bold transition-all relative ${
+              className={`flex-1 sm:flex-initial pb-2.5 px-3 sm:px-4 text-xs font-bold transition-all relative text-center whitespace-nowrap ${
                 activeTab === 'overview'
                   ? 'text-amber-400 border-b-2 border-amber-400'
                   : 'text-stone-400 hover:text-stone-200'
@@ -178,14 +186,15 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </button>
             <button
               onClick={() => setActiveTab('excerpt')}
-              className={`pb-2.5 px-4 text-xs font-bold transition-all flex items-center gap-1.5 relative ${
+              className={`flex-1 sm:flex-initial pb-2.5 px-3 sm:px-4 text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative whitespace-nowrap ${
                 activeTab === 'excerpt'
                   ? 'text-amber-400 border-b-2 border-amber-400'
                   : 'text-stone-400 hover:text-stone-200'
               }`}
             >
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              تصفح مقتطف من الكتاب (Look Inside)
+              <FileText className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="sm:hidden">مقتطف من الكتاب</span>
+              <span className="hidden sm:inline">تصفح مقتطف من الكتاب (Look Inside)</span>
             </button>
           </div>
 
@@ -223,35 +232,34 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         </div>
 
         {/* Footer Fixed Action */}
-        <div className="p-4 border-t border-amber-900/30 bg-[#16131d] flex items-center justify-between gap-3">
-          <div>
-            <span className="text-[10px] text-stone-400 block">المبلغ المطلوب عند الاستلام</span>
-            <span className="text-base font-bold text-amber-400">{book.price} ج.م</span>
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-amber-900/30 bg-[#16131d] flex items-center justify-between gap-3 shrink-0">
+          <div className="shrink-0">
+            <span className="text-[10px] text-stone-400 block">عند الاستلام</span>
+            <span className="text-base font-bold text-amber-400 whitespace-nowrap">{book.price} ج.م</span>
           </div>
 
           <button
             onClick={handleAddToCart}
             disabled={book.stock_quantity <= 0}
-            className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+            className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
               book.stock_quantity <= 0
                 ? 'bg-stone-900 text-stone-600 border border-stone-800 cursor-not-allowed'
                 : added
                 ? 'bg-amber-400 text-stone-950 font-black'
-                : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 font-black shadow-lg shadow-amber-950/40 active:scale-98'
+                : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 font-black shadow-lg shadow-amber-950/40 active:scale-[0.98]'
             }`}
           >
             {added ? (
               <>
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>تمت الإضافة لصندوقك!</span>
               </>
             ) : inCartQty > 0 ? (
-              <>
-                <span>📜 أضف نسخة إضافية ({inCartQty} بالصندوق)</span>
-              </>
+              <span>📜 أضف نسخة إضافية ({inCartQty})</span>
             ) : (
               <>
-                <span>📜 تبنّ هذا الكتاب وأضفه لصندوقك</span>
+                <span className="min-[390px]:hidden">📜 تبنّ الكتاب وأضفه للصندوق</span>
+                <span className="hidden min-[390px]:inline">📜 تبنّ هذا الكتاب وأضفه لصندوقك</span>
               </>
             )}
           </button>

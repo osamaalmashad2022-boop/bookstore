@@ -3,12 +3,19 @@ import { RecommendationResponse, Book } from '../types';
 import { Sparkles, ArrowRight, ArrowLeft, Check, Layers, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Candle } from './Candle';
+import { MobileCandleToggle } from './CandleTorch';
 
 interface SmartAdvisorProps {
   onSelectBook?: (book: Book) => void;
+  candleAmbience?: boolean;
+  onToggleCandle?: () => void;
 }
 
-export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
+export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({
+  onSelectBook,
+  candleAmbience = false,
+  onToggleCandle,
+}) => {
   const { addBundleToCart, addToCart } = useCart();
   const [mode, setMode] = useState<'quiz' | 'natural'>('quiz');
 
@@ -146,16 +153,24 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-4 sm:py-8 space-y-6 text-right">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-3 sm:py-8 space-y-4 sm:space-y-6 text-right">
       {/* Advisor Header Banner - Gothic Sanctuary Style */}
-      <div className="bg-gradient-to-br from-[#1c1424] via-[#120f17] to-[#0d0b0f] text-[#ede6d6] rounded-3xl p-5 sm:p-8 shadow-2xl border-2 border-amber-900/50 candle-glow relative overflow-hidden">
-        <div className="absolute -top-10 -left-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl"></div>
+      <div className="bg-gradient-to-br from-[#1c1424] via-[#120f17] to-[#0d0b0f] text-[#ede6d6] rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl border border-amber-900/50 sm:border-2 candle-glow relative overflow-hidden">
+        <div className="absolute -top-10 -left-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">
-            <span>🗝️</span>
-            مستشار حارس مقبرة الكتب المنسية
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5 sm:mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+              <span>🗝️</span>
+              <span>مستشار حارس مقبرة الكتب المنسية</span>
+            </div>
+            {onToggleCandle && (
+              <MobileCandleToggle
+                isActive={candleAmbience}
+                onToggle={onToggleCandle}
+              />
+            )}
           </div>
-          <h2 className="text-lg sm:text-2xl font-black font-readex text-amber-100 mb-2 leading-tight">
+          <h2 className="text-lg sm:text-2xl font-black font-readex text-amber-100 mb-2 leading-snug sm:leading-tight">
             «لا تضع وقتك في حيرة الاختيار.. أخبر الحارس ليصمم مسار قراءتك»
           </h2>
           <p className="text-stone-300 text-xs sm:text-sm max-w-xl leading-relaxed font-readex">
@@ -163,26 +178,28 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
           </p>
 
           {/* Mode Switcher */}
-          <div className="mt-5 inline-flex p-1 bg-black/40 rounded-2xl border border-amber-900/40">
+          <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:inline-flex gap-1 p-1 bg-black/40 rounded-2xl border border-amber-900/40">
             <button
               onClick={() => { setMode('quiz'); setResult(null); }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`px-2 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] min-[375px]:text-xs sm:text-sm font-bold transition-all text-center whitespace-nowrap ${
                 mode === 'quiz'
                   ? 'bg-amber-500 text-stone-950 font-black shadow-md'
                   : 'text-stone-300 hover:text-white'
               }`}
             >
-              🗝️ استشارة الـ 3 خطوات (الأكثر دقة)
+              <span className="sm:hidden">🗝️ استشارة 3 خطوات</span>
+              <span className="hidden sm:inline">🗝️ استشارة الـ 3 خطوات (الأكثر دقة)</span>
             </button>
             <button
               onClick={() => { setMode('natural'); setResult(null); }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`px-2 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] min-[375px]:text-xs sm:text-sm font-bold transition-all text-center whitespace-nowrap ${
                 mode === 'natural'
                   ? 'bg-amber-500 text-stone-950 font-black shadow-md'
                   : 'text-stone-300 hover:text-white'
               }`}
             >
-              📜 وصف حر كما تحدث حارس المقبرة
+              <span className="sm:hidden">📜 وصف حر للحارس</span>
+              <span className="hidden sm:inline">📜 وصف حر كما تحدث حارس المقبرة</span>
             </button>
           </div>
         </div>
@@ -190,20 +207,20 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
 
       {/* Mode A: 3-Step Interactive Quiz */}
       {mode === 'quiz' && !result && (
-        <div className="bg-[#15121b] rounded-3xl p-5 sm:p-7 border border-amber-900/40 shadow-xl space-y-6 animate-fade-in">
+        <div className="bg-[#15121b] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-amber-900/40 shadow-xl space-y-5 sm:space-y-6 animate-fade-in">
           {/* Progress Indicators */}
-          <div className="flex items-center justify-between pb-4 border-b border-amber-900/30">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-amber-500 text-stone-950 text-xs font-black flex items-center justify-center">
+          <div className="flex items-center justify-between gap-2 pb-3.5 sm:pb-4 border-b border-amber-900/30">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-full bg-amber-500 text-stone-950 text-xs font-black flex items-center justify-center shrink-0">
                 {step}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-amber-100 font-readex">
+              <span className="text-xs sm:text-sm font-bold text-amber-100 font-readex leading-snug">
                 {step === 1 && 'الخطوة 1: اختر أروقة المعرفة التي تود استكشافها'}
                 {step === 2 && 'الخطوة 2: ما هو مستوى قراءتك الحالي في هذا الميدان؟'}
                 {step === 3 && 'الخطوة 3: حدد الموضوع الفرعي وحجم الكتاب'}
               </span>
             </div>
-            <span className="text-xs text-amber-500/80 font-readex">خطوة {step} من 3</span>
+            <span className="text-xs text-amber-500/80 font-readex whitespace-nowrap shrink-0">خطوة {step} من 3</span>
           </div>
 
           {/* Step 1: Category Selection */}
@@ -314,7 +331,7 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
                 <label className="text-xs font-bold text-amber-200 block mb-2 font-readex">
                   الموضوع الفرعي الذي ترغب بالتركيز عليه:
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
                   {currentCategoryData.topics.map(topic => (
                     <button
                       key={topic}
@@ -338,41 +355,44 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => setSelectedLength('short')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center gap-0.5 ${
                       selectedLength === 'short'
                         ? 'border-amber-500 bg-amber-950/50 text-amber-300'
                         : 'border-stone-800 bg-[#181420] text-stone-400'
                     }`}
                   >
-                    خفيف (&lt;250 ص)
+                    <span>خفيف</span>
+                    <span className="text-[10px] opacity-85">أقل من 250 ص</span>
                   </button>
                   <button
                     onClick={() => setSelectedLength('medium')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center gap-0.5 ${
                       selectedLength === 'medium'
                         ? 'border-amber-500 bg-amber-950/50 text-amber-300'
                         : 'border-stone-800 bg-[#181420] text-stone-400'
                     }`}
                   >
-                    متوسط (250-400 ص)
+                    <span>متوسط</span>
+                    <span className="text-[10px] opacity-85"><span dir="ltr">250–400</span> ص</span>
                   </button>
                   <button
                     onClick={() => setSelectedLength('any')}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-all flex flex-col items-center justify-center gap-0.5 ${
                       selectedLength === 'any'
                         ? 'border-amber-500 bg-amber-950/50 text-amber-300'
                         : 'border-stone-800 bg-[#181420] text-stone-400'
                     }`}
                   >
-                    أي حجم متوفر
+                    <span>أي حجم</span>
+                    <span className="text-[10px] opacity-85">كل الأحجام</span>
                   </button>
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-between items-center">
+              <div className="pt-3 flex justify-between items-center gap-2">
                 <button
                   onClick={() => setStep(2)}
-                  className="px-4 py-2.5 rounded-xl border border-stone-800 text-stone-400 text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+                  className="px-4 py-2.5 rounded-xl border border-stone-800 text-stone-400 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0"
                 >
                   <ArrowRight className="w-4 h-4" />
                   السابق
@@ -380,16 +400,16 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
                 <button
                   onClick={() => handleRunAdvisor('quiz')}
                   disabled={loading}
-                  className="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black flex items-center gap-2 shadow-xl candle-glow transition-all"
+                  className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black flex items-center gap-2 shadow-xl candle-glow transition-all whitespace-nowrap"
                 >
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>الحارس يفتش في سجلات المقبرة...</span>
+                      <span>الحارس يفتش...</span>
                     </>
                   ) : (
                     <>
-                      <span>🗝️ كشف مسار القراءة المخصص</span>
+                      <span>🗝️ كشف مسار القراءة</span>
                     </>
                   )}
                 </button>
@@ -401,7 +421,7 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
 
       {/* Mode B: Natural Language Arabic Search */}
       {mode === 'natural' && !result && (
-        <div className="bg-[#15121b] rounded-3xl p-5 sm:p-7 border border-amber-900/40 shadow-xl space-y-4 animate-fade-in">
+        <div className="bg-[#15121b] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-amber-900/40 shadow-xl space-y-4 animate-fade-in">
           <label className="text-xs sm:text-sm font-bold text-amber-100 block font-readex">
             صف لحارس المقبرة ما تبحث عنه أو المشكلة التي تريد حلاً لها:
           </label>
@@ -411,7 +431,7 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
               value={naturalQuery}
               onChange={e => setNaturalQuery(e.target.value)}
               placeholder="مثال: رشح لي كتاب في علم النفس للمبتدئين يفهمني السلوك البشري وعلاقاتي بدون تعقيد أكاديمي..."
-              className="w-full p-4 rounded-2xl border border-amber-900/40 bg-[#181420] text-amber-100 text-sm focus:outline-none focus:border-amber-500 resize-none placeholder:text-stone-500"
+              className="w-full p-3.5 sm:p-4 rounded-2xl border border-amber-900/40 bg-[#181420] text-amber-100 text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm focus:outline-none focus:border-amber-500 resize-none placeholder:text-stone-500"
             />
           </div>
 
@@ -489,28 +509,28 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
 
       {/* Results View - Gothic Sanctuary Reading Path */}
       {result && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-5 sm:space-y-6 animate-fade-in">
           {/* Reset / New Search Action */}
-          <div className="flex items-center justify-between bg-[#16131d] p-3 rounded-2xl border border-amber-900/30 text-xs">
-            <span className="text-amber-200/90 font-readex">
+          <div className="flex items-center justify-between gap-2.5 bg-[#16131d] p-3 rounded-2xl border border-amber-900/30 text-xs">
+            <span className="text-amber-200/90 font-readex leading-relaxed">
               💡 {result.intent_summary}
             </span>
             <button
               onClick={() => setResult(null)}
-              className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold hover:bg-amber-500 hover:text-stone-950 border border-amber-500/40"
+              className="px-3 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold hover:bg-amber-500 hover:text-stone-950 border border-amber-500/40 whitespace-nowrap shrink-0 transition-colors"
             >
               استشارة جديدة ↺
             </button>
           </div>
 
           {/* Primary Recommendation Card */}
-          <div className="bg-[#15121b] rounded-3xl p-5 sm:p-7 border-2 border-amber-500 shadow-2xl relative overflow-hidden candle-glow">
-            <div className="absolute top-0 left-0 bg-amber-500 text-stone-950 text-[10px] font-black px-4 py-1 rounded-br-2xl flex items-center gap-1 shadow-md">
-              <Sparkles className="w-3.5 h-3.5" />
-              الترشيح الأول من حارس المقبرة ({Math.round(result.primary_recommendation.match_score * 100)}% تطابق)
+          <div className="bg-[#15121b] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border-2 border-amber-500 shadow-2xl relative overflow-hidden candle-glow">
+            <div className="absolute top-0 left-0 bg-amber-500 text-stone-950 text-[10px] font-black px-3.5 py-1 rounded-br-2xl flex items-center gap-1 shadow-md">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>الترشيح الأول ({Math.round(result.primary_recommendation.match_score * 100)}% تطابق)</span>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-5 pt-4">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 pt-7 sm:pt-4">
               <div
                 onClick={() => onSelectBook && onSelectBook(getPrimaryBook())}
                 role={onSelectBook ? "button" : undefined}
@@ -672,7 +692,7 @@ export const SmartAdvisor: React.FC<SmartAdvisorProps> = ({ onSelectBook }) => {
                   className={`w-full py-4 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl candle-glow transition-all ${
                     bundleAdded
                       ? 'bg-amber-400 text-stone-950'
-                      : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 active:scale-98'
+                      : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 text-stone-950 active:scale-[0.98]'
                   }`}
                 >
                   {bundleAdded ? (

@@ -1,10 +1,12 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
 
 @layer base {
   body {
-    @apply bg-[#0d0b0f] text-[#ede6d6] font-readex;
+    background-color: #0d0b0f;
+    color: #ede6d6;
+    font-family: "Readex Pro", "IBM Plex Sans Arabic", Almarai, sans-serif;
     letter-spacing: normal;
     line-height: 1.6;
   }
@@ -26,7 +28,7 @@
 }
 
 @keyframes slideLeft {
-  from { transform: translateX(100%); }
+  from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
 
@@ -112,5 +114,16 @@
 
 .ember-particle {
   animation: emberRise 2s infinite ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-flame-anim,
+  .candle-pulse-halo,
+  .ember-particle,
+  .animate-pulse,
+  .animate-fade-in,
+  .animate-slide-left {
+    animation: none !important;
+  }
 }
 

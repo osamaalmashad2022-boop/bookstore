@@ -163,24 +163,30 @@ export const CheckoutModal: React.FC = () => {
         className="relative my-auto bg-[#120f17] text-[#ede6d6] w-full sm:max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 border-amber-900/60 candle-glow"
         onClick={e => e.stopPropagation()}
       >
+        {/* Mobile Bottom-Sheet Drag Indicator */}
+        <div className="sm:hidden pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <span className="w-10 h-1 rounded-full bg-stone-700" />
+        </div>
+
         {/* Header */}
-        <div className="px-5 py-4 border-b border-amber-900/30 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            <h3 className="text-sm sm:text-base font-bold font-readex text-amber-100">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-amber-900/30 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <h3 className="text-sm sm:text-base font-bold font-readex text-amber-100 truncate">
               {orderSuccess ? 'تم تسجيل طلبك في مقبرة الكتب!' : 'إتمام الطلب - الدفع عند الاستلام (COD)'}
             </h3>
           </div>
           <button
             onClick={() => setIsCheckoutOpen(false)}
-            className="w-8 h-8 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800"
+            aria-label="إغلاق نافذة الطلب"
+            className="w-9 h-9 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body Form / Success Screen */}
-        <div className="overflow-y-auto p-5">
+        <div className="overflow-y-auto p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {orderSuccess ? (
             <div className="text-center py-6 space-y-4">
               <div className="w-16 h-16 rounded-full bg-amber-950/80 border border-amber-500/50 text-amber-400 flex items-center justify-center mx-auto shadow-lg candle-glow">
@@ -225,7 +231,7 @@ export const CheckoutModal: React.FC = () => {
               )}
             </div>
           ) : (
-            <form onSubmit={handleSubmitOrder} className="space-y-4">
+            <form onSubmit={handleSubmitOrder} className="space-y-3.5 sm:space-y-4">
               {error && (
                 <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -244,7 +250,7 @@ export const CheckoutModal: React.FC = () => {
                   placeholder="مثال: أحمد محمد محمود"
                   value={customerName}
                   onChange={e => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs sm:text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm placeholder:text-stone-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
@@ -256,11 +262,13 @@ export const CheckoutModal: React.FC = () => {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    dir="ltr"
                     required
                     placeholder="010XXXXXXXX"
                     value={customerPhone}
                     onChange={e => setCustomerPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs sm:text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-right text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm placeholder:text-stone-500 focus:outline-none focus:border-amber-500"
                   />
                 </div>
 
@@ -272,36 +280,38 @@ export const CheckoutModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSameAsPhone(!sameAsPhone)}
-                      className="text-[10px] text-amber-400 font-semibold"
+                      className="text-[11px] text-amber-400 font-semibold py-0.5 px-1"
                     >
                       {sameAsPhone ? 'رقم مختلف؟' : 'نفس رقم الهاتف'}
                     </button>
                   </div>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    dir="ltr"
                     disabled={sameAsPhone}
                     value={sameAsPhone ? customerPhone : customerWhatsapp}
                     onChange={e => setCustomerWhatsapp(e.target.value)}
                     placeholder="010XXXXXXXX"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs sm:text-sm disabled:opacity-50 focus:outline-none focus:border-amber-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-right text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm placeholder:text-stone-500 disabled:opacity-50 focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
 
               {/* Governorate Dropdown */}
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                   <label className="text-xs font-bold text-amber-200 font-readex">
                     المحافظة (لحساب الشحن تلقائياً) *
                   </label>
-                  <span className="text-[10px] text-stone-400">
+                  <span className="text-[10px] text-stone-400 whitespace-nowrap">
                     مدة التوصيل: {currentGov.delivery_days}
                   </span>
                 </div>
                 <select
                   value={selectedGovId}
                   onChange={e => setSelectedGovId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs sm:text-sm focus:outline-none focus:border-amber-500 font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-base sm:text-sm focus:outline-none focus:border-amber-500 font-semibold"
                 >
                   {governorates.map(gov => (
                     <option key={gov.id} value={gov.id} className="bg-[#120f17] text-white">
@@ -322,7 +332,7 @@ export const CheckoutModal: React.FC = () => {
                   placeholder="اسم الحي/الشارع، رقم العمارة، الطابق، بجوار علامة مميزة..."
                   value={streetAddress}
                   onChange={e => setStreetAddress(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs sm:text-sm focus:outline-none focus:border-amber-500 resize-none"
+                  className="w-full p-3 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-base sm:text-sm placeholder:text-xs sm:placeholder:text-sm placeholder:text-stone-500 focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
 
@@ -336,22 +346,22 @@ export const CheckoutModal: React.FC = () => {
                   placeholder="مثال: الاتصال قبل الوصول بنصف ساعة..."
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-xs focus:outline-none focus:border-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/40 bg-[#181420] text-amber-100 text-base sm:text-xs placeholder:text-xs placeholder:text-stone-500 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               {/* Coupon Code Section */}
-              <div className="bg-[#181420] rounded-2xl p-3.5 border border-amber-900/40 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="bg-[#181420] rounded-2xl p-3 sm:p-3.5 border border-amber-900/40 space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-bold text-amber-200 flex items-center gap-1.5 font-readex">
-                    <Tag className="w-3.5 h-3.5 text-amber-400" />
+                    <Tag className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>كود الخصم (Promo Code)</span>
                   </label>
                   {couponCode && (
                     <button
                       type="button"
                       onClick={() => removeCoupon()}
-                      className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold transition-colors"
+                      className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold transition-colors whitespace-nowrap"
                     >
                       إلغاء الكود
                     </button>
@@ -359,19 +369,19 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 {couponCode ? (
-                  <div className="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-emerald-300 font-readex">
-                    <div className="flex items-center gap-1.5 font-bold">
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>تم تفعيل الكود: <span className="tracking-wider text-amber-200 font-black">{couponCode}</span> (خصم 10%)</span>
+                  <div className="flex items-center justify-between gap-2 bg-emerald-950/40 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-emerald-300 font-readex">
+                    <div className="flex items-center gap-1.5 font-bold min-w-0">
+                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span className="truncate">تم تفعيل: <span className="tracking-wider text-amber-200 font-black">{couponCode}</span> (10%)</span>
                     </div>
-                    <span className="text-emerald-400 font-black font-readex">-{discountAmount} ج.م</span>
+                    <span className="text-emerald-400 font-black font-readex whitespace-nowrap shrink-0">-{discountAmount} ج.م</span>
                   </div>
                 ) : (
                   <div className="space-y-1.5">
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="أدخل كود الخصم (مثل: MAQBARA10)"
+                        placeholder="مثال: MAQBARA10"
                         value={couponInput}
                         onChange={e => setCouponInput(e.target.value)}
                         onKeyDown={e => {
@@ -380,12 +390,12 @@ export const CheckoutModal: React.FC = () => {
                             handleApplyCoupon();
                           }
                         }}
-                        className="flex-1 px-3 py-2 rounded-xl border border-amber-900/40 bg-[#120f17] text-amber-100 text-xs uppercase placeholder:normal-case placeholder:text-stone-500 focus:outline-none focus:border-amber-500 font-semibold"
+                        className="min-w-0 flex-1 px-3 py-2 rounded-xl border border-amber-900/40 bg-[#120f17] text-amber-100 text-base sm:text-xs uppercase placeholder:normal-case placeholder:text-xs placeholder:text-stone-500 focus:outline-none focus:border-amber-500 font-semibold"
                       />
                       <button
                         type="button"
                         onClick={() => handleApplyCoupon()}
-                        className="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-200 text-xs font-bold transition-all"
+                        className="shrink-0 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-200 text-xs font-bold transition-all whitespace-nowrap"
                       >
                         تطبيق
                       </button>
@@ -439,7 +449,7 @@ export const CheckoutModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl candle-glow active:scale-98 transition-all"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl candle-glow active:scale-[0.98] transition-all"
               >
                 {submitting ? (
                   <>

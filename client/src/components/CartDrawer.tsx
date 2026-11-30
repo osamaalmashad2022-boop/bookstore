@@ -56,26 +56,27 @@ export const CartDrawer: React.FC = () => {
       {/* Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
-        className="absolute inset-0 bg-black/80 backdrop-blur-xs transition-opacity animate-fade-in"
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-fade-in"
       />
 
-      <div className="fixed inset-y-0 left-0 max-w-full flex pl-0 sm:pl-10">
+      <div className="fixed inset-y-0 left-0 max-w-full flex pr-0 sm:pr-10">
         {/* Drawer Panel - Gothic Sanctuary */}
         <div className="w-screen max-w-md bg-[#120f17] text-[#ede6d6] shadow-2xl flex flex-col border-r border-amber-900/40 animate-slide-left text-right">
           {/* Header */}
-          <div className="p-4 border-b border-amber-900/30 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">📜</span>
-              <h2 className="text-sm sm:text-base font-bold font-readex text-amber-100">
+          <div className="p-4 border-b border-amber-900/30 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-lg shrink-0">📜</span>
+              <h2 className="text-sm sm:text-base font-bold font-readex text-amber-100 truncate">
                 صندوق الكتب المتبناة
               </h2>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">
-                {items.length} كتب
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30 whitespace-nowrap shrink-0">
+                {items.length === 1 ? 'كتاب واحد' : items.length === 2 ? 'كتابان' : `${items.length} كتب`}
               </span>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="w-8 h-8 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800"
+              aria-label="إغلاق صندوق الكتب"
+              className="w-9 h-9 rounded-full bg-stone-900 text-stone-400 hover:text-white flex items-center justify-center transition-colors border border-stone-800 shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -83,9 +84,9 @@ export const CartDrawer: React.FC = () => {
 
           {/* Dynamic Free Shipping Progress Bar */}
           <div className="bg-[#181420] p-3.5 border-b border-amber-900/30">
-            <div className="flex items-center justify-between text-xs font-bold mb-1.5 font-readex">
-              <span className="flex items-center gap-1.5 text-stone-300">
-                <Truck className="w-3.5 h-3.5 text-amber-400" />
+            <div className="flex items-center justify-between gap-2 text-xs font-bold mb-2.5 font-readex">
+              <span className="flex items-center gap-1.5 text-stone-300 min-w-0">
+                <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 {amountNeededForFreeShipping === 0 ? (
                   <span className="text-amber-300">مبارك! نلت شحناً مجانياً لكافة المحافظات 🎉</span>
                 ) : (
@@ -94,7 +95,7 @@ export const CartDrawer: React.FC = () => {
                   </span>
                 )}
               </span>
-              <span className="text-[10px] text-amber-400/80 font-readex">
+              <span className="text-[10px] text-amber-400/80 font-readex shrink-0">
                 {freeShippingProgress}%
               </span>
             </div>
@@ -165,22 +166,24 @@ export const CartDrawer: React.FC = () => {
                       </span>
 
                       {/* Quantity Controls */}
-                      <div className="flex items-center gap-1.5 bg-[#1e1927] rounded-lg p-1 border border-stone-800">
+                      <div className="flex items-center gap-1 bg-[#1e1927] rounded-xl p-1 border border-stone-800">
                         <button
                           onClick={() => updateQuantity(item.book.id, item.quantity - 1)}
-                          className="w-5 h-5 rounded bg-stone-900 hover:bg-stone-800 flex items-center justify-center text-stone-300"
+                          aria-label={`إنقاص كمية ${item.book.title}`}
+                          className="w-8 h-8 rounded-lg bg-stone-900 hover:bg-stone-800 active:scale-95 flex items-center justify-center text-stone-300 transition-all"
                         >
-                          <Minus className="w-3 h-3" />
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-bold text-amber-200 px-1 font-readex">
+                        <span className="text-xs font-bold text-amber-200 px-2 font-readex min-w-[20px] text-center">
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => updateQuantity(item.book.id, item.quantity + 1)}
                           disabled={item.quantity >= item.book.stock_quantity}
-                          className="w-5 h-5 rounded bg-stone-900 hover:bg-stone-800 disabled:opacity-40 flex items-center justify-center text-stone-300"
+                          aria-label={`زيادة كمية ${item.book.title}`}
+                          className="w-8 h-8 rounded-lg bg-stone-900 hover:bg-stone-800 active:scale-95 disabled:opacity-40 flex items-center justify-center text-stone-300 transition-all"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -189,7 +192,8 @@ export const CartDrawer: React.FC = () => {
                   {/* Delete Item */}
                   <button
                     onClick={() => removeFromCart(item.book.id)}
-                    className="p-1.5 text-stone-500 hover:text-rose-400 transition-colors"
+                    aria-label={`حذف ${item.book.title} من الصندوق`}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-stone-500 hover:text-rose-400 hover:bg-rose-950/30 transition-colors shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -200,7 +204,7 @@ export const CartDrawer: React.FC = () => {
 
           {/* Footer Totals & Checkout Button */}
           {items.length > 0 && (
-            <div className="p-4 bg-[#16131d] border-t border-amber-900/30 space-y-3">
+            <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#16131d] border-t border-amber-900/30 space-y-3">
               {/* Promo Coupon Area */}
               <div className="bg-[#1a1622] rounded-xl p-2.5 border border-amber-900/30">
                 {couponCode ? (
@@ -234,7 +238,7 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex gap-1.5">
                       <input
                         type="text"
-                        placeholder="أدخل الكود (مثل: MAQBARA10)"
+                        placeholder="مثال: MAQBARA10"
                         value={couponInput}
                         onChange={e => setCouponInput(e.target.value)}
                         onKeyDown={e => {
@@ -243,7 +247,7 @@ export const CartDrawer: React.FC = () => {
                             handleApplyCoupon();
                           }
                         }}
-                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-900/40 bg-[#120f17] text-amber-100 text-xs uppercase placeholder:normal-case placeholder:text-stone-500 focus:outline-none focus:border-amber-500 font-semibold"
+                        className="min-w-0 flex-1 px-3 py-2 rounded-lg border border-amber-900/40 bg-[#120f17] text-amber-100 text-base sm:text-xs uppercase placeholder:normal-case placeholder:text-xs placeholder:text-stone-500 focus:outline-none focus:border-amber-500 font-semibold"
                       />
                       <button
                         type="button"
@@ -293,7 +297,7 @@ export const CartDrawer: React.FC = () => {
                   setIsCartOpen(false);
                   setIsCheckoutOpen(true);
                 }}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg candle-glow active:scale-98 transition-all"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg candle-glow active:scale-[0.98] transition-all"
               >
                 <span>متابعة الطلب والدفع عند الاستلام (COD)</span>
                 <ArrowLeft className="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />

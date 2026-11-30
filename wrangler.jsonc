@@ -16,5 +16,7 @@
     "STORE_NAME": "مقبرة الكتب المنسية",
     "FREE_SHIPPING_THRESHOLD": "600",
     "BUNDLE_DISCOUNT_PERCENT": "10"
-  }
+  },
+  // Preview uses its own block for branch deployments; add preview-safe vars (e.g. staging DATABASE_URL) here without touching production
+  "previews": {}
 }
