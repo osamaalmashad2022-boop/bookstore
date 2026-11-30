@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
+import * as Sentry from '@sentry/node';
 import { queryAll, queryOne, batch } from '../db/database';
 import { generateWhatsAppMessage, generateWhatsAppUrl } from '../services/whatsapp';
 import { verifyAdminToken } from './admin';
@@ -265,6 +266,7 @@ router.post('/', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Error creating order:', error);
+    Sentry.captureException(error);
     res.status(500).json({
       success: false,
       error: 'حدث خطأ أثناء حفظ الطلب، يرجى المحاولة مرة أخرى',
@@ -318,6 +320,7 @@ router.get('/:orderRef', async (req: Request, res: Response) => {
     res.json({ success: true, order: safeOrder, items });
   } catch (error: any) {
     console.error('Error tracking order:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب بيانات الطلب' });
   }
 });

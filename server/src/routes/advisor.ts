@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import * as Sentry from '@sentry/node';
 import { getSmartRecommendation } from '../services/recommender';
 
 const router = Router();
@@ -34,6 +35,7 @@ router.post('/', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Advisor error:', error);
+    Sentry.captureException(error);
     res.status(500).json({
       success: false,
       error: error.message || 'حدث خطأ أثناء إعداد الترشيحات الذكية',
