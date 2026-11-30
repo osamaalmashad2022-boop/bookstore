@@ -7,6 +7,7 @@ interface LogoProps {
   source?: 'image' | 'vector';
   className?: string;
   showSubtitle?: boolean;
+  hideSubtitleOnMobile?: boolean;
   onEmblemClick?: () => void;
 }
 
@@ -15,18 +16,19 @@ export const Logo: React.FC<LogoProps> = ({
   variant = 'horizontal',
   className = '',
   showSubtitle = true,
+  hideSubtitleOnMobile = false,
   onEmblemClick,
 }) => {
   const sizeMap = {
     sm: 'w-8 h-8',
-    md: 'w-11 h-11',
-    lg: 'w-16 h-16',
-    xl: 'w-24 h-24',
+    md: 'w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 sm:w-11 sm:h-11',
+    lg: 'w-14 h-14 sm:w-16 sm:h-16',
+    xl: 'w-20 h-20 sm:w-24 sm:h-24',
   };
 
   const titleSizeMap = {
     sm: 'text-sm',
-    md: 'text-base sm:text-lg',
+    md: 'text-[12.5px] min-[360px]:text-[15px] min-[400px]:text-base sm:text-lg',
     lg: 'text-xl sm:text-2xl',
     xl: 'text-2xl sm:text-3xl',
   };
@@ -104,15 +106,19 @@ export const Logo: React.FC<LogoProps> = ({
 
   // Variant === 'horizontal'
   return (
-    <div className={`flex items-center gap-3 select-none ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-3 min-w-0 select-none ${className}`}>
       {Emblem}
-      <div className="flex flex-col justify-center">
-        <h1 className={`font-black font-readex text-amber-100 leading-tight tracking-wide flex items-center gap-2 ${titleSizeMap[size]}`}>
-          <span>مقبرة الكتب المنسية</span>
-          <span className="inline-block w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse" />
+      <div className="flex flex-col justify-center min-w-0">
+        <h1 className={`font-black font-readex text-amber-100 leading-tight tracking-wide flex items-center gap-1.5 sm:gap-2 min-w-0 ${titleSizeMap[size]}`}>
+          <span className="truncate whitespace-nowrap">مقبرة الكتب المنسية</span>
+          <span className="hidden min-[360px]:inline-block shrink-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse" />
         </h1>
         {showSubtitle && (
-          <p className="text-[10px] sm:text-xs text-amber-500/85 font-readex font-medium">
+          <p
+            className={`${
+              hideSubtitleOnMobile ? 'hidden sm:block' : ''
+            } text-[10px] sm:text-xs text-amber-500/85 font-readex font-medium truncate`}
+          >
             ملاذ الأرواح والكتب الناجية من النسيان
           </p>
         )}

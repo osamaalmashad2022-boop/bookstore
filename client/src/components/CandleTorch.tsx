@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Candle } from './Candle';
 
-export const CandleTorch: React.FC = () => {
-  const [isActive, setIsActive] = useState<boolean>(() => {
+interface CandleTorchProps {
+  isActive?: boolean;
+  onToggle?: () => void;
+}
+
+export const CandleTorch: React.FC<CandleTorchProps> = ({
+  isActive: controlledActive,
+  onToggle,
+}) => {
+  const [internalActive, setInternalActive] = useState<boolean>(() => {
     return localStorage.getItem('maqbara_candle_ambience') === 'true';
   });
+
+  const isActive = controlledActive !== undefined ? controlledActive : internalActive;
 
   const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
   const [showTooltip, setShowTooltip] = useState(false);
@@ -12,6 +22,14 @@ export const CandleTorch: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('maqbara_candle_ambience', isActive ? 'true' : 'false');
   }, [isActive]);
+
+  const handleToggle = () => {
+    if (onToggle) {
+      onToggle();
+    } else {
+      setInternalActive(prev => !prev);
+    }
+  };
 
   useEffect(() => {
     if (!isActive) return;
@@ -61,16 +79,16 @@ export const CandleTorch: React.FC = () => {
         />
       )}
 
-      {/* Floating Toggle Button (Bottom-Left Gothic Candle Switch) */}
-      <div className="fixed bottom-20 sm:bottom-6 left-4 z-40 flex items-center gap-2 select-none">
+      {/* Floating Toggle Button (Desktop/Tablet only so mobile content is never obstructed) */}
+      <div className="hidden sm:flex fixed bottom-5 left-5 z-40 items-center gap-2 select-none">
         <button
-          onClick={() => setIsActive(prev => !prev)}
+          onClick={handleToggle}
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
           aria-label="تبديل إضاءة الشمعة المحيطية"
-          className={`group flex items-center gap-2 px-3.5 py-2 rounded-2xl border transition-all duration-300 shadow-xl backdrop-blur-md ${
+          className={`group flex items-center justify-center gap-2 p-2.5 2xl:px-3.5 2xl:py-2 rounded-full 2xl:rounded-2xl border transition-all duration-300 shadow-xl backdrop-blur-md ${
             isActive
-              ? 'bg-amber-950/80 border-amber-400/80 text-amber-200 shadow-[0_0_20px_rgba(255,190,59,0.4)] scale-105'
+              ? 'bg-amber-950/85 border-amber-400/80 text-amber-200 shadow-[0_0_20px_rgba(255,190,59,0.4)] scale-105'
               : 'bg-[#15111d]/90 border-amber-900/40 text-stone-400 hover:text-amber-300 hover:border-amber-500/50'
           }`}
         >
@@ -83,7 +101,7 @@ export const CandleTorch: React.FC = () => {
             className="flex-shrink-0"
           />
 
-          <span className="text-xs font-bold font-readex hidden sm:inline">
+          <span className="text-xs font-bold font-readex hidden 2xl:inline">
             {isActive ? 'شمعة المقبرة مشتعلة' : 'أشعل شمعة المقبرة'}
           </span>
         </button>
