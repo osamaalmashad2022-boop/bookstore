@@ -1,6 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { Candle } from './Candle';
 
+interface MobileCandleToggleProps {
+  isActive: boolean;
+  onToggle: () => void;
+}
+
+export const MobileCandleToggle: React.FC<MobileCandleToggleProps> = ({
+  isActive,
+  onToggle,
+}) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label="تبديل إضاءة الشمعة المحيطية"
+    aria-pressed={isActive}
+    className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all shrink-0 whitespace-nowrap ${
+      isActive
+        ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(255,190,59,0.25)]'
+        : 'bg-[#17121f]/90 border-amber-900/40 text-stone-300 hover:border-amber-500/40'
+    }`}
+  >
+    <Candle
+      size="xs"
+      state={isActive ? 'lit' : 'unlit'}
+      withPlate={false}
+      withGlow={isActive}
+    />
+    <span>{isActive ? 'الشمعة مشتعلة' : 'أشعل الشمعة'}</span>
+  </button>
+);
+
 interface CandleTorchProps {
   isActive?: boolean;
   onToggle?: () => void;

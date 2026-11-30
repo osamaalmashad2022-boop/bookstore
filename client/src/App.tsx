@@ -7,7 +7,7 @@ import { SmartAdvisor } from './components/SmartAdvisor';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { CandleTorch } from './components/CandleTorch';
+import { CandleTorch, MobileCandleToggle } from './components/CandleTorch';
 import { Candle } from './components/Candle';
 import { Search, Truck, ShieldCheck, Flame, Lock, Phone, MessageCircle, Users, MapPin, X, Check } from 'lucide-react';
 
@@ -32,6 +32,7 @@ export const App: React.FC = () => {
     }
   });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const toggleCandleAmbience = () => setCandleAmbience(prev => !prev);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -118,7 +119,11 @@ export const App: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-1">
         {currentTab === 'advisor' && (
-          <SmartAdvisor onSelectBook={book => setSelectedBook(book)} />
+          <SmartAdvisor
+            onSelectBook={book => setSelectedBook(book)}
+            candleAmbience={candleAmbience}
+            onToggleCandle={toggleCandleAmbience}
+          />
         )}
 
         {currentTab === 'admin' && (
@@ -145,25 +150,10 @@ export const App: React.FC = () => {
                   </div>
 
                   {/* Mobile Candle Ambience Toggle (avoids floating overlap on mobile) */}
-                  <button
-                    type="button"
-                    onClick={() => setCandleAmbience(prev => !prev)}
-                    aria-label="تبديل إضاءة الشمعة المحيطية"
-                    aria-pressed={candleAmbience}
-                    className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
-                      candleAmbience
-                        ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(255,190,59,0.25)]'
-                        : 'bg-[#17121f]/90 border-amber-900/40 text-stone-300 hover:border-amber-500/40'
-                    }`}
-                  >
-                    <Candle
-                      size="xs"
-                      state={candleAmbience ? 'lit' : 'unlit'}
-                      withPlate={false}
-                      withGlow={candleAmbience}
-                    />
-                    <span>{candleAmbience ? 'الشمعة مشتعلة' : 'أشعل الشمعة'}</span>
-                  </button>
+                  <MobileCandleToggle
+                    isActive={candleAmbience}
+                    onToggle={toggleCandleAmbience}
+                  />
                 </div>
 
                 <h2 className="text-lg sm:text-3xl font-black font-readex text-amber-100 leading-snug sm:leading-tight max-w-xl">
@@ -378,7 +368,7 @@ export const App: React.FC = () => {
       {/* Atmospheric Sanctuary Torchlight Cursor Engine */}
       <CandleTorch
         isActive={candleAmbience}
-        onToggle={() => setCandleAmbience(prev => !prev)}
+        onToggle={toggleCandleAmbience}
       />
 
       {/* Footer info with contact channels and discreet secret lock trigger */}
