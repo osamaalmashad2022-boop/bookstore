@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import * as Sentry from '@sentry/node';
 import { queryAll, queryOne } from '../db/database';
 import { searchBooksMetadata } from '../services/googleBooks';
 
@@ -67,6 +68,7 @@ router.get('/', async (req: Request, res: Response) => {
     res.json({ success: true, count: books.length, books });
   } catch (error: any) {
     console.error('Error fetching books:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب قائمة الكتب' });
   }
 });
@@ -84,6 +86,7 @@ router.get('/categories', async (_req: Request, res: Response) => {
     res.json({ success: true, categories });
   } catch (error: any) {
     console.error('Error fetching categories:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب التصنيفات' });
   }
 });
@@ -98,6 +101,7 @@ router.get('/shipping-governorates', async (_req: Request, res: Response) => {
     res.json({ success: true, governorates });
   } catch (error: any) {
     console.error('Error fetching governorates:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب بيانات المحافظات' });
   }
 });
@@ -113,6 +117,7 @@ router.get('/settings', async (_req: Request, res: Response) => {
     res.json({ success: true, settings });
   } catch (error: any) {
     console.error('Error fetching settings:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب إعدادات المتجر' });
   }
 });
@@ -134,6 +139,7 @@ router.get('/lookup', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Book metadata lookup error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'فشل جلب بيانات الكتاب' });
   }
 });
@@ -173,6 +179,7 @@ router.get('/:idOrSlug', async (req: Request, res: Response) => {
     res.json({ success: true, book, nextBook, relatedBooks });
   } catch (error: any) {
     console.error('Error fetching book details:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب تفاصيل الكتاب' });
   }
 });

@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
+import * as Sentry from '@sentry/node';
 import { queryAll, queryOne, execute } from '../db/database';
 import { searchBooksMetadata } from '../services/googleBooks';
 
@@ -87,6 +88,8 @@ router.post('/login', (req: Request, res: Response) => {
     }
     return res.status(401).json({ success: false, error: 'مفتاح الحارس السري غير صحيح' });
   } catch (err: any) {
+    console.error('Admin login error:', err);
+    Sentry.captureException(err);
     return res.status(500).json({ success: false, error: 'حدث خطأ أثناء التحقق من كلمة السر' });
   }
 });
@@ -120,6 +123,7 @@ router.get('/google-books', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Admin Google Books error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'فشل جلب بيانات الكتاب تلقائياً' });
   }
 });
@@ -136,6 +140,7 @@ router.get('/books', async (_req: Request, res: Response) => {
     res.json({ success: true, books });
   } catch (error: any) {
     console.error('Admin get books error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب قائمة الكتب' });
   }
 });
@@ -240,6 +245,7 @@ router.post('/books', async (req: Request, res: Response) => {
     res.json({ success: true, book: createdBook });
   } catch (error: any) {
     console.error('Admin add book error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء إضافة الكتاب' });
   }
 });
@@ -339,6 +345,7 @@ router.put('/books/:id', async (req: Request, res: Response) => {
     res.json({ success: true, book: updated });
   } catch (error: any) {
     console.error('Admin update book error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء تحديث بيانات الكتاب' });
   }
 });
@@ -358,6 +365,7 @@ router.delete('/books/:id', async (req: Request, res: Response) => {
         error: 'لا يمكن حذف هذا الكتاب مباشرة لأنه مرتبط بطلبات شراء مسجلة في سجلات المقبرة.'
       });
     }
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء حذف الكتاب' });
   }
 });
@@ -397,6 +405,7 @@ router.get('/orders', async (_req: Request, res: Response) => {
     res.json({ success: true, orders: ordersWithItems });
   } catch (error: any) {
     console.error('Admin get orders error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب قائمة الطلبات' });
   }
 });
@@ -423,6 +432,7 @@ router.patch('/orders/:id/status', async (req: Request, res: Response) => {
     res.json({ success: true, message: 'تم تحديث حالة الطلب بنجاح' });
   } catch (error: any) {
     console.error('Admin update status error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء تحديث حالة الطلب' });
   }
 });
@@ -448,6 +458,7 @@ router.get('/analytics', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Admin analytics error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء جلب الإحصائيات' });
   }
 });
@@ -469,6 +480,7 @@ router.put('/shipping-rates/:id', async (req: Request, res: Response) => {
     res.json({ success: true, message: 'تم تحديث سعر الشحن' });
   } catch (error: any) {
     console.error('Admin shipping rate update error:', error);
+    Sentry.captureException(error);
     res.status(500).json({ success: false, error: 'حدث خطأ أثناء تحديث سعر الشحن' });
   }
 });

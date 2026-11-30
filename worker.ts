@@ -1,11 +1,16 @@
 import * as crypto from 'node:crypto';
+import * as Sentry from '@sentry/cloudflare';
 import { queryAll, queryOne, execute, batch } from './server/src/db/database';
 import { getSmartRecommendation } from './server/src/services/recommender';
 import { searchBooksMetadata } from './server/src/services/googleBooks';
 import { generateWhatsAppMessage, generateWhatsAppUrl } from './server/src/services/whatsapp';
 
+const WORKER_SENTRY_DSN =
+  'https://e0766fe5bb02eb2fce65f7eb9eb39084@o4512450073722880.ingest.de.sentry.io/4512520923447376';
+
 export interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  CF_VERSION_METADATA?: { id: string; tag?: string; timestamp?: string };
   DATABASE_URL?: string;
   DATABASE_AUTH_TOKEN?: string;
   ADMIN_PASSWORD?: string;
@@ -14,6 +19,10 @@ export interface Env {
   FREE_SHIPPING_THRESHOLD?: string;
   BUNDLE_DISCOUNT_PERCENT?: string;
   ALLOWED_ORIGINS?: string;
+  SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  SENTRY_RELEASE?: string;
+  SENTRY_TRACES_SAMPLE_RATE?: string;
 }
 
 function maskPhone(phone: string): string {
@@ -76,7 +85,7 @@ function getCorsHeaders(request: Request, env?: Env): Record<string, string> {
 
   const headers: Record<string, string> = {
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-token',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-token, sentry-trace, baggage',
     'Vary': 'Origin',
   };
 
@@ -150,30 +159,42 @@ function verifyAdminToken(token: string, secret?: string): boolean {
   }
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const corsHeaders = getCorsHeaders(request, env);
-    const reply = (data: any, status = 200, extra: Record<string, string> = {}) => json(data, status, corsHeaders, extra);
+export default Sentry.withSentry(
+  (env: Env) => {
+    const parsedRate = env.SENTRY_TRACES_SAMPLE_RATE
+      ? Number(env.SENTRY_TRACES_SAMPLE_RATE)
+      : NaN;
+    return {
+      dsn: env.SENTRY_DSN || WORKER_SENTRY_DSN,
+      release: env.SENTRY_RELEASE || env.CF_VERSION_METADATA?.id,
+      environment: env.SENTRY_ENVIRONMENT || 'production',
+      tracesSampleRate: Number.isFinite(parsedRate) ? parsedRate : 0.2,
+    };
+  },
+  {
+    async fetch(request: Request, env: Env): Promise<Response> {
+      const corsHeaders = getCorsHeaders(request, env);
+      const reply = (data: any, status = 200, extra: Record<string, string> = {}) => json(data, status, corsHeaders, extra);
 
-    // 1. Handle CORS Preflight
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders,
-      });
-    }
+      // 1. Handle CORS Preflight
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: corsHeaders,
+        });
+      }
 
-    const url = new URL(request.url);
+      const url = new URL(request.url);
 
-    // 2. Delegate Non-API Requests to Static Assets with SPA fallback
-    if (!url.pathname.startsWith('/api')) {
-      return env.ASSETS.fetch(request);
-    }
+      // 2. Delegate Non-API Requests to Static Assets with SPA fallback
+      if (!url.pathname.startsWith('/api')) {
+        return env.ASSETS.fetch(request);
+      }
 
-    const path = url.pathname;
-    const method = request.method;
+      const path = url.pathname;
+      const method = request.method;
 
-    try {
+      try {
       // Health check
       if (path === '/api/health' || path === '/health') {
         return reply({
@@ -799,7 +820,8 @@ export default {
       return reply({ success: false, error: 'المسار المطلوب غير موجود' }, 404);
     } catch (err: any) {
       console.error('Worker API error:', err);
+      Sentry.captureException(err);
       return reply({ success: false, error: err.message || 'حدث خطأ في الخادم' }, 500);
     }
   },
-};
+});
