@@ -7,7 +7,7 @@ import { SmartAdvisor } from './components/SmartAdvisor';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { CandleTorch, MobileCandleToggle } from './components/CandleTorch';
+import { CandleTorch } from './components/CandleTorch';
 import { Candle } from './components/Candle';
 import { Search, Truck, ShieldCheck, Flame, Lock, Phone, MessageCircle, Users, MapPin, X, Check } from 'lucide-react';
 
@@ -24,15 +24,7 @@ export const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState<string>('');
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-  const [candleAmbience, setCandleAmbience] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('maqbara_candle_ambience') === 'true';
-    } catch {
-      return false;
-    }
-  });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const toggleCandleAmbience = () => setCandleAmbience(prev => !prev);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -119,11 +111,7 @@ export const App: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-1">
         {currentTab === 'advisor' && (
-          <SmartAdvisor
-            onSelectBook={book => setSelectedBook(book)}
-            candleAmbience={candleAmbience}
-            onToggleCandle={toggleCandleAmbience}
-          />
+          <SmartAdvisor onSelectBook={book => setSelectedBook(book)} />
         )}
 
         {currentTab === 'admin' && (
@@ -143,17 +131,9 @@ export const App: React.FC = () => {
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c1424] via-[#120f17] to-[#0d0b0f] text-white p-4 sm:p-8 lg:p-10 shadow-2xl border border-amber-900/50 sm:border-2 sm:border-amber-900/40 candle-glow">
               <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
               <div className="relative z-10 max-w-2xl space-y-2.5 sm:space-y-3">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold border border-amber-500/30">
-                    <span>✦</span>
-                    <span>سر برشلونا القديم منذ 1945</span>
-                  </div>
-
-                  {/* Mobile Candle Ambience Toggle (avoids floating overlap on mobile) */}
-                  <MobileCandleToggle
-                    isActive={candleAmbience}
-                    onToggle={toggleCandleAmbience}
-                  />
+                <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold border border-amber-500/30">
+                  <span>✦</span>
+                  <span>سر برشلونا القديم منذ 1945</span>
                 </div>
 
                 <h2 className="text-lg sm:text-3xl font-black font-readex text-amber-100 leading-snug sm:leading-tight max-w-xl">
@@ -366,10 +346,7 @@ export const App: React.FC = () => {
       <CheckoutModal />
 
       {/* Atmospheric Sanctuary Torchlight Cursor Engine */}
-      <CandleTorch
-        isActive={candleAmbience}
-        onToggle={toggleCandleAmbience}
-      />
+      <CandleTorch />
 
       {/* Footer info with contact channels and discreet secret lock trigger */}
       <footer className="mt-12 border-t border-amber-900/30 bg-[#120f17] py-8 text-center text-xs text-stone-400">
